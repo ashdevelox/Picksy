@@ -1,0 +1,547 @@
+/* ==========================================================================
+   PICKSY — STYLESHEET
+   Signature split blue/red decision button, pill badges, colored result
+   banner, icon-based stats card. Built strictly around the locked
+   index.html structure — no HTML changes, no JS required for the base look.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. RESET / BASE
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   2. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Color — canvas */
+  --color-bg: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-bg-subtle: #F3F4F6;
+  --color-text-primary: #1A1B1E;
+  --color-text-secondary: #6B7280;
+  --color-text-tertiary: #9CA3AF;
+  --color-border: #E5E7EB;
+
+  /* Color — palette (from the locked concept) */
+  --color-blue: #2563EB;
+  --color-blue-hover: #1D4FC4;
+  --color-blue-active: #1A44A8;
+
+  --color-red: #DC2626;
+  --color-red-hover: #BC1F1F;
+  --color-red-active: #9E1A1A;
+
+  --color-green: #16A34A;
+  --color-green-bg: #F0FDF4;
+  --color-green-border: #BBF7D0;
+
+  --color-red-bg: #FEF2F2;
+  --color-red-border: #FECACA;
+
+  --color-choice-text: #FFFFFF;
+
+  /* Typography */
+  --font-family-base:
+    ui-sans-serif, "Inter", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --font-size-tagline: clamp(0.85rem, 0.8rem + 0.2vw, 1rem);
+  --font-size-title: clamp(1.6rem, 1.3rem + 1.3vw, 2rem);
+  --font-size-streak-label: clamp(0.7rem, 0.68rem + 0.1vw, 0.78rem);
+  --font-size-streak-value: clamp(1rem, 0.9rem + 0.3vw, 1.15rem);
+  --font-size-button: clamp(1.2rem, 1rem + 1.5vw, 1.75rem);
+  --font-size-prediction: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
+  --font-size-result: clamp(1.25rem, 1rem + 1vw, 1.5rem);
+  --font-size-result-detail: clamp(0.85rem, 0.8rem + 0.2vw, 0.98rem);
+  --font-size-stat-label: clamp(0.62rem, 0.6rem + 0.1vw, 0.7rem);
+  --font-size-stat-value: clamp(1.1rem, 0.95rem + 0.4vw, 1.35rem);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 800;
+
+  --line-height-tight: 1.15;
+  --line-height-base: 1.5;
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Radius */
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  /* Shadows — soft, layered, never heavy */
+  --shadow-card:
+    0 1px 2px rgba(20, 23, 31, 0.04),
+    0 12px 24px -12px rgba(20, 23, 31, 0.16);
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-fast: 120ms var(--ease-snappy);
+  --transition-base: 180ms var(--ease-snappy);
+
+  /* Layout */
+  --content-max-width: 30rem;
+  --outcome-min-height: 10rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. GLOBAL TYPOGRAPHY
+   -------------------------------------------------------------------------- */
+
+body {
+  font-family: var(--font-family-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  line-height: var(--line-height-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   4. PAGE LAYOUT
+   -------------------------------------------------------------------------- */
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding: var(--space-7) var(--space-4) var(--space-5);
+  gap: var(--space-6);
+}
+
+.site-header,
+.game,
+.stats {
+  width: 100%;
+  max-width: var(--content-max-width);
+}
+
+.site-header {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.stats {
+  flex: 0 0 auto;
+  padding-bottom: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   5. HEADER — TITLE & TAGLINE
+   -------------------------------------------------------------------------- */
+
+.game-title {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-black);
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  line-height: var(--line-height-tight);
+}
+
+.tagline {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-tagline);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   6. GAME — GAMEPLAY ZONE
+   -------------------------------------------------------------------------- */
+
+.game {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   7. STREAK — pill badge with a flame mark
+   -------------------------------------------------------------------------- */
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: var(--space-2) var(--space-5);
+  box-shadow: var(--shadow-card);
+}
+
+.streak::before {
+  content: "\1F525"; /* flame */
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.streak-label {
+  font-size: var(--font-size-streak-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.streak-value {
+  font-size: var(--font-size-streak-value);
+  font-weight: var(--font-weight-black);
+  color: var(--color-blue);
+  font-variant-numeric: tabular-nums;
+  margin-left: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   8. CHOICES — THE SIGNATURE SPLIT BUTTON
+   Two buttons flush together, reading as one connected decision, with a
+   centered "VS" badge marking the seam. No transform-on-hover here —
+   movement would break the merged silhouette, so feedback is color-only.
+   -------------------------------------------------------------------------- */
+
+.choices {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.choices::after {
+  content: "VS";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  border: 3px solid var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(20, 23, 31, 0.18);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.choice-button {
+  flex: 1 1 0;
+  min-height: 6.5rem;
+  padding: var(--space-5) var(--space-3);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-choice-text);
+  transition: background-color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#choice-blue {
+  background-color: var(--color-blue);
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+#choice-blue:active {
+  background-color: var(--color-blue-active);
+}
+
+#choice-red {
+  background-color: var(--color-red);
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+}
+
+#choice-red:active {
+  background-color: var(--color-red-active);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #choice-blue:hover {
+    background-color: var(--color-blue-hover);
+  }
+
+  #choice-red:hover {
+    background-color: var(--color-red-hover);
+  }
+}
+
+.choice-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 5px currentColor;
+}
+
+.choice-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   9. OUTCOME — AI PREDICTION PILL & RESULT BANNER
+   Prediction: flat gray pill, label + colored value inline.
+   Result: colored banner (win = green, lose = red) with a bold headline
+   and an optional gray detail line. Space is reserved to prevent
+   layout shift when content appears.
+   -------------------------------------------------------------------------- */
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-4);
+  min-height: var(--outcome-min-height);
+  width: 100%;
+}
+
+.prediction {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  background-color: var(--color-bg-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-prediction);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.prediction:not(:empty) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.prediction::before {
+  content: "AI Predicted:";
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.85em;
+}
+
+/* JS adds one of these to color-code the predicted choice */
+.prediction--blue { color: var(--color-blue); }
+.prediction--red { color: var(--color-red); }
+
+.result {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  font-size: var(--font-size-result);
+  font-weight: var(--font-weight-black);
+  letter-spacing: -0.01em;
+  background-color: transparent;
+  border: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base),
+    background-color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.result:not(:empty) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* JS adds one of these to color the banner by outcome */
+.result--win {
+  background-color: var(--color-green-bg);
+  border-color: var(--color-green-border);
+  color: var(--color-green);
+}
+
+.result--lose {
+  background-color: var(--color-red-bg);
+  border-color: var(--color-red-border);
+  color: var(--color-red);
+}
+
+/* Optional second line inside #result, e.g. "You picked BLUE" — JS-inserted */
+.result-detail {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--font-size-result-detail);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.choice-color-blue {
+  color: var(--color-blue);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+.choice-color-red {
+  color: var(--color-red);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   10. STATS — CARD WITH ICON BADGES
+   One bounded card; each column gets a small colored icon mark, matched
+   to its stat via :has() targeting the existing element IDs.
+   -------------------------------------------------------------------------- */
+
+.stats {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5) var(--space-3);
+}
+
+.stat {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stat::before {
+  content: "";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.stat:has(#round-count)::before {
+  content: "\21BB"; /* refresh */
+  background-color: var(--color-blue);
+}
+
+.stat:has(#player-wins)::before {
+  content: "\2605"; /* star */
+  background-color: var(--color-green);
+}
+
+.stat:has(#ai-wins)::before {
+  content: "\1F916"; /* robot */
+  background-color: var(--color-red);
+  font-size: 0.75rem;
+}
+
+.stat-label {
+  font-size: var(--font-size-stat-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-value {
+  font-size: var(--font-size-stat-value);
+  font-weight: var(--font-weight-black);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE — TABLET & DESKTOP
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+  :root {
+    --content-max-width: 33rem;
+  }
+
+  body {
+    padding: var(--space-8) var(--space-5) var(--space-6);
+    gap: var(--space-7);
+  }
+
+  .choice-button {
+    min-height: 7.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --content-max-width: 35rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. ACCESSIBILITY
+   -------------------------------------------------------------------------- */
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
